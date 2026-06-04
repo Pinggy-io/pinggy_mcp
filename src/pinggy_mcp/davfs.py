@@ -117,7 +117,7 @@ class WebDAVManager:
                     },
                 }
             else:
-                # No authentication — use NullDomainController
+                # No authentication - use NullDomainController
                 config = {
                     "provider_mapping": {"/": str(dir_path)},
                     "verbose": False,

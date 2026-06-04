@@ -10,7 +10,7 @@ import httpx
 
 from .config import clear_oauth_session, get_oauth_session, save_oauth_session
 
-# Pinggy OAuth constants — CLIENT_ID and URLs are public identifiers.
+# Pinggy OAuth constants - CLIENT_ID and URLs are public identifiers.
 # CLIENT_SECRET is not hardcoded; it is returned by the backend in the
 # device_authorization response and captured per-session.
 PINGGY_BACKEND_URL = os.getenv(
@@ -284,7 +284,7 @@ class OAuthManager:
     def get_current_token(self) -> Optional[str]:
         """
         Return access token if valid (not expired).
-        Does NOT trigger refresh — call refresh_if_needed() first.
+        Does NOT trigger refresh - call refresh_if_needed() first.
         """
         if not self.access_token or not self.expires_at:
             return None

@@ -1,4 +1,4 @@
-# Pinggy CLI — Remote Control Protocol
+# Pinggy CLI - Remote Control Protocol
 
 This protocol lets a remote dashboard (default: `dashboard.pinggy.io`) drive a running Pinggy CLI instance over a single WebSocket connection: starting/stopping/updating/listing tunnels and reading their state.
 
@@ -10,7 +10,7 @@ Implementation lives in `src/remote_management/`.
 - **URL** (`src/remote_management/remoteManagement.ts:35`): `wss://<manage-host>/backend/api/v1/remote-management/connect`
   - `<manage-host>` defaults to `dashboard.pinggy.io`; overridable with `--manage <host>`.
   - If host has no scheme, `wss://` is assumed.
-- **Auth header** (`src/remote_management/remoteManagement.ts:134`): `Authorization: Bearer <token>` — token comes from `--remote-management <TOKEN>` or `RemoteManagementConfig.apiKey`.
+- **Auth header** (`src/remote_management/remoteManagement.ts:134`): `Authorization: Bearer <token>` - token comes from `--remote-management <TOKEN>` or `RemoteManagementConfig.apiKey`.
 - **Heartbeat** (`src/remote_management/remoteManagement.ts:165`): the client sends a WebSocket `ping` every 30 s and auto-`pong`s any incoming pings (`PING_INTERVAL_MS = 30000`).
 - **Reconnect** (`src/remote_management/remoteManagement.ts:119`): on any disconnect that is not 401, retry every 5 s (`RECONNECT_SLEEP_MS = 5000`) until SIGINT or `closeRemoteManagement()`.
 - **Encoding**: every WebSocket frame is a UTF-8 JSON object.
@@ -20,12 +20,12 @@ Implementation lives in `src/remote_management/`.
 The server speaks first; the client speaks once unprompted, then becomes a request handler.
 
 1. Client opens WebSocket with the bearer header.
-2. **Server → client (first frame)** — `ConnectionStatus` (`src/remote_management/websocket_handlers.ts:11`):
+2. **Server → client (first frame)** - `ConnectionStatus` (`src/remote_management/websocket_handlers.ts:11`):
    ```json
    { "success": true, "error_code": 0, "error_msg": "" }
    ```
    If `success === false`, the client logs `error_msg` and closes.
-3. **Client → server (immediately after)** — version announcement (`src/remote_management/websocket_handlers.ts:309`):
+3. **Client → server (immediately after)** - version announcement (`src/remote_management/websocket_handlers.ts:309`):
    ```json
    {
      "command": "get-version",
@@ -37,11 +37,11 @@ The server speaks first; the client speaks once unprompted, then becomes a reque
    Note: this initial frame uses the **response shape**, not a request. After this, the client is a pure request handler.
 4. From then on, the server sends `WebSocketRequest` frames; the client replies with `ResponseObj` frames.
 
-A `401` on upgrade throws `RemoteManagementUnauthorizedError` ("Unauthorized. Please enter a valid token.") and bypasses reconnect — this is the only fatal error (`src/remote_management/remoteManagement.ts:189`).
+A `401` on upgrade throws `RemoteManagementUnauthorizedError` ("Unauthorized. Please enter a valid token.") and bypasses reconnect - this is the only fatal error (`src/remote_management/remoteManagement.ts:189`).
 
 ## 3. Message envelopes
 
-All requests and responses are JSON. The protocol is request/response only — there is no server‑push event channel; the server polls (`list` / `list-v2`) to learn about state changes.
+All requests and responses are JSON. The protocol is request/response only - there is no server‑push event channel; the server polls (`list` / `list-v2`) to learn about state changes.
 
 ### 3.1 Request (server → client)
 
@@ -53,7 +53,7 @@ All requests and responses are JSON. The protocol is request/response only — t
   data?: string        // JSON-encoded payload (a stringified object)
 }
 ```
-`data` is a **stringified** JSON object — it is JSON inside JSON. The handler `JSON.parse`s it into the per-command schema.
+`data` is a **stringified** JSON object - it is JSON inside JSON. The handler `JSON.parse`s it into the per-command schema.
 
 ### 3.2 Response (client → server)
 
@@ -67,7 +67,7 @@ All requests and responses are JSON. The protocol is request/response only — t
   errorresponse: { code: ErrorCodeType, message: string }  // populated only when error=true
 }
 ```
-The success payload is **base64-encoded** before being placed in `response`. The `get-version` reply is the one exception — it puts a raw JSON string in `response` (no base64).
+The success payload is **base64-encoded** before being placed in `response`. The `get-version` reply is the one exception - it puts a raw JSON string in `response` (no base64).
 
 ### 3.3 Errors
 
@@ -119,7 +119,7 @@ UpdateConfigSchema    = { tunnelConfig: TunnelConfig }
 UpdateConfigV2Schema  = { tunnelConfig: TunnelConfigV1 }
 ```
 
-## 5. TunnelConfig (legacy v1) — `src/remote_management/remote_schema.ts:23`
+## 5. TunnelConfig (legacy v1) - `src/remote_management/remote_schema.ts:23`
 
 Flat, snake-case, all-required-by-default. Used by `start`, `updateconfig`, returned by `list`/`get`/`stop`/`restart`.
 
@@ -129,16 +129,16 @@ Selected fields (full list in source):
 - **Server**: `serveraddress`, `serverport`, `token`, `regioncode`
 - **Local target**: `forwardedhost`, `localport`, `type` (`http|tcp|udp|tls|tlstcp`)
 - **Auth**: `basicauth: [{username,password}] | null`, `bearerauth: string[] | null`, `ipwhitelist: string[] | null`
-- **HTTP**: `httpsOnly`, `fullRequestUrl`, `allowPreflight` *or* `allowpreflight` (legacy alias — at least one must be present; both get filled in via Zod transform), `xff` (`"1"` or `""`), `headermodification: [{key, value?: string[], type: "add"|"remove"|"update"}]`, `greetmsg?`
+- **HTTP**: `httpsOnly`, `fullRequestUrl`, `allowPreflight` *or* `allowpreflight` (legacy alias - at least one must be present; both get filled in via Zod transform), `xff` (`"1"` or `""`), `headermodification: [{key, value?: string[], type: "add"|"remove"|"update"}]`, `greetmsg?`
 - **Reverse proxy / TLS**: `noReverseProxy`, `localsservertls: bool|string`, `localservertlssni: string|null`
 - **Lifecycle**: `autoreconnect`, `force`, `statusCheckInterval`, `tunnelTimeout`
 - **Web debugger**: `webdebuggerport`, `internalwebdebuggerport`
 - **Multi-forwarding**: `additionalForwarding?: [{localDomain, localPort, remoteDomain?, remotePort?}]`
 - **File serving**: `serve?`
 
-`allowPreflight` is stripped from outgoing responses — see the workaround at `src/remote_management/websocket_handlers.ts:227`.
+`allowPreflight` is stripped from outgoing responses - see the workaround at `src/remote_management/websocket_handlers.ts:227`.
 
-## 6. TunnelConfigV1 (modern) — `src/remote_management/remote_schema.ts:117`
+## 6. TunnelConfigV1 (modern) - `src/remote_management/remote_schema.ts:117`
 
 Cleaner, camelCase, most fields optional. Used by `*-v2` commands.
 
@@ -184,7 +184,7 @@ Cleaner, camelCase, most fields optional. Used by `*-v2` commands.
 }
 ```
 
-## 7. TunnelResponse / TunnelResponseV2 — `src/remote_management/handler.ts:17`
+## 7. TunnelResponse / TunnelResponseV2 - `src/remote_management/handler.ts:17`
 
 ```ts
 TunnelResponse = {
@@ -214,7 +214,7 @@ TunnelResponseV2 = TunnelResponse with tunnelconfig: TunnelConfigV1, plus greetm
 ```
 Note `newStatus` (`src/types.ts:160`) normalizes `live → running`, `closed → exited` before sending out.
 
-### Stats — `TunnelUsageType` (from `@pinggy/pinggy`)
+### Stats - `TunnelUsageType` (from `@pinggy/pinggy`)
 ```ts
 {
   numLiveConnections, numTotalConnections,
@@ -227,15 +227,15 @@ Note `newStatus` (`src/types.ts:160`) normalizes `live → running`, `closed →
 
 In `src/remote_management/remoteManagement.ts`:
 
-- `parseRemoteManagement(values)` — CLI bridge; reads `--remote-management` and `--manage`, builds the WS URL via `buildRemoteManagementWsUrl`, calls `initiateRemoteManagement`.
-- `initiateRemoteManagement(config)` — **blocking**: connect → handle messages → reconnect on close → loop until SIGINT or `closeRemoteManagement()`.
-- `startRemoteManagement(config)` — **non-blocking**: returns a promise that resolves on the *first* `open` (or rejects on auth failure); the connect/reconnect loop continues in the background.
-- `closeRemoteManagement(timeoutMs = 10000)` — sets stop flag, closes the socket, waits up to `timeoutMs` for `RUNNING` state to clear.
-- `getRemoteManagementState()` — returns `{ status, errorMessage }` where `status ∈ "CONNECTING" | "RUNNING" | "DISCONNECTING" | "NOT_RUNNING" | "RECONNECTING" | "ERROR"`.
+- `parseRemoteManagement(values)` - CLI bridge; reads `--remote-management` and `--manage`, builds the WS URL via `buildRemoteManagementWsUrl`, calls `initiateRemoteManagement`.
+- `initiateRemoteManagement(config)` - **blocking**: connect → handle messages → reconnect on close → loop until SIGINT or `closeRemoteManagement()`.
+- `startRemoteManagement(config)` - **non-blocking**: returns a promise that resolves on the *first* `open` (or rejects on auth failure); the connect/reconnect loop continues in the background.
+- `closeRemoteManagement(timeoutMs = 10000)` - sets stop flag, closes the socket, waits up to `timeoutMs` for `RUNNING` state to clear.
+- `getRemoteManagementState()` - returns `{ status, errorMessage }` where `status ∈ "CONNECTING" | "RUNNING" | "DISCONNECTING" | "NOT_RUNNING" | "RECONNECTING" | "ERROR"`.
 
 A single module-level `currentWs` is tracked for cleanup; only one connection runs at a time.
 
-## 9. UI hook — `src/remote_management/websocket_printer.ts`
+## 9. UI hook - `src/remote_management/websocket_printer.ts`
 
 `remoteManagementWebSocketPrinter` is a singleton consulted by every command handler to render CLI feedback (spinners, success/fail lines, public URLs once they appear). It:
 
@@ -244,7 +244,7 @@ A single module-level `currentWs` is tracked for cleanup; only one connection ru
 - prints stop / restart progress,
 - times out pending starts after 5 minutes (`PENDING_START_TIMEOUT_MS`).
 
-It is purely local UX — it never sends frames on the wire.
+It is purely local UX - it never sends frames on the wire.
 
 ## 10. End-to-end example flow
 

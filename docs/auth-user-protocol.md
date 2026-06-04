@@ -1,4 +1,4 @@
-# Pinggy Dashboard — Authentication & User-Details Protocol
+# Pinggy Dashboard - Authentication & User-Details Protocol
 
 This document specifies the wire protocol between the Pinggy desktop app and the Pinggy backend / dashboard. It covers only the **HTTP exchange**: how the app authenticates a user via the dashboard, how it keeps that session alive, and how it fetches the authenticated user's profile.
 
@@ -84,7 +84,7 @@ Desktop app                       Pinggy backend / dashboard
      │  ◄── { user object }                  │
 ```
 
-### 3.2 Step ① — Request a device code
+### 3.2 Step ① - Request a device code
 
 **Request**
 
@@ -117,7 +117,7 @@ fetch(`${PINGGY_BACKEND_URL}/oauth2/device_authorization`, {
 }
 ```
 
-**Client-side normalisation** — the app strips a leading `/backend` segment from both verification URLs before using them, to surface the public dashboard URL rather than the internal API path:
+**Client-side normalisation** - the app strips a leading `/backend` segment from both verification URLs before using them, to surface the public dashboard URL rather than the internal API path:
 
 `authServices.js:42-43`
 
@@ -130,7 +130,7 @@ The user is then directed to `verification_uri_complete` in their default browse
 
 **Error responses** are returned as JSON with an `error` field; the client throws using `errorData.error` as the message (`authServices.js:36-39`).
 
-### 3.3 Step ③ — Poll the token endpoint
+### 3.3 Step ③ - Poll the token endpoint
 
 While the user is authenticating in the browser, the app polls the token endpoint:
 
@@ -158,7 +158,7 @@ client_id=<CLIENT_ID>
 
 The poll loop runs `while (Date.now() < maxTime)` where `maxTime = now + expires_in*1000`. Each iteration uses an `AbortController` so the app can cancel a poll cleanly if the user dismisses the sign-in flow.
 
-**Response — pending**
+**Response - pending**
 
 ```json
 { "error": "authorization_pending" }
@@ -166,7 +166,7 @@ The poll loop runs `while (Date.now() < maxTime)` where `maxTime = now + expires
 
 The client sleeps for `POOLING_INTERVAL` seconds and retries (`authServices.js:92-95`).
 
-**Response — success (200 OK)**
+**Response - success (200 OK)**
 
 ```json
 {
@@ -179,9 +179,9 @@ The client sleeps for `POOLING_INTERVAL` seconds and retries (`authServices.js:9
 
 The client treats the response as success when both `response.ok` is true **and** `data.access_token` is present (`authServices.js:88`). The bearer token is then used for all subsequent authenticated calls.
 
-**Response — terminal error**
+**Response - terminal error**
 
-Any other `error` value (e.g. `access_denied`, `expired_token`, `invalid_grant`) terminates the poll loop with an error state (`authServices.js:96-97`). The standard RFC 8628 `slow_down` error is **not** specially handled — it would currently surface as a terminal error, so the backend should not return it.
+Any other `error` value (e.g. `access_denied`, `expired_token`, `invalid_grant`) terminates the poll loop with an error state (`authServices.js:96-97`). The standard RFC 8628 `slow_down` error is **not** specially handled - it would currently surface as a terminal error, so the backend should not return it.
 
 If the loop reaches `maxTime` without a result, the client reports `"Authentication timed out"` (`authServices.js:110-112`).
 
@@ -228,7 +228,7 @@ fetch(`${PINGGY_BACKEND_URL}/oauth2/token`, {
 });
 ```
 
-**Response (200 OK)** — same shape as the device-code success response:
+**Response (200 OK)** - same shape as the device-code success response:
 
 ```json
 { "access_token": "…", "refresh_token": "…", "expires_in": 3600, "token_type": "Bearer" }
@@ -250,7 +250,7 @@ Concurrent callers waiting on a refresh share a single in-flight promise (`refre
 
 ---
 
-## 5. User details — `/api/v1/profile/`
+## 5. User details - `/api/v1/profile/`
 
 This is the only endpoint covered here that returns user-identity data.
 
@@ -259,7 +259,7 @@ This is the only endpoint covered here that returns user-identity data.
 * Once after a successful device-code authentication.
 * Once at app startup if a previously stored, non-expired token is found.
 
-It is not refetched by any background poll — the profile object captured at login is reused for the lifetime of the session.
+It is not refetched by any background poll - the profile object captured at login is reused for the lifetime of the session.
 
 **Request**
 
@@ -283,7 +283,7 @@ profile = {
 
 A JSON object representing the authenticated user. The app stores the entire object verbatim; the only field consumed in the UI is `email`.
 
-**Response error handling** — see §6.
+**Response error handling** - see §6.
 
 ---
 
@@ -322,7 +322,7 @@ The refresh and access tokens therefore remain valid on the server until they ex
 | 1 | POST | `/oauth2/device_authorization` | Basic (client) | `client_id`, `scope` | Begin device-code flow; obtain `device_code` + `verification_uri_complete` |
 | 2 | POST | `/oauth2/token` | Basic (client) | `client_id`, `scope`, `grant_type=urn:ietf:params:oauth:grant-type:device_code`, `device_code` | Poll for the user's completed authorization; returns tokens |
 | 3 | POST | `/oauth2/token` | Basic (client) | `grant_type=refresh_token`, `refresh_token` | Refresh access token |
-| 4 | GET | `/api/v1/profile/` | Bearer (user) | — | Fetch the authenticated user's profile |
+| 4 | GET | `/api/v1/profile/` | Bearer (user) | - | Fetch the authenticated user's profile |
 
 `{BASE}` = `process.env.PINGGY_BACKEND_URL`.
 

@@ -1,10 +1,10 @@
 # pinggy-mcp
 
-An MCP (Model Context Protocol) server for [Pinggy](https://pinggy.io). Lets AI assistants like **Claude Desktop**, **Claude Code**, and **Cursor** create and manage public tunnels to your local services — just by asking in natural language.
+An MCP (Model Context Protocol) server for [Pinggy](https://pinggy.io). Lets AI assistants like **Claude Desktop**, **Claude Code**, and **Cursor** create and manage public tunnels to your local services - just by asking in natural language.
 
 > _"Expose my dev server on port 3000 to the internet"_ → Claude calls Pinggy and gives you back a public URL.
 
-> ⚠️ **Status: Experimental.** Sharing privately for early feedback — expect rough edges. Please report bugs.
+> ⚠️ **Status: Experimental.** Shared for early feedback - expect rough edges. Please report bugs.
 
 ---
 
@@ -13,7 +13,7 @@ An MCP (Model Context Protocol) server for [Pinggy](https://pinggy.io). Lets AI 
 - **Public tunnels in one sentence.** Ask Claude to expose any local port and get back a public URL.
 - **All Pinggy features.** HTTP, TCP, TLS, and UDP tunnels; IP whitelisting; header rewriting; web debugger; custom domains.
 - **Anonymous by default.** No account needed to try it out.
-- **OAuth2 login.** Authenticate with your Pinggy account via browser — no copy-pasting tokens.
+- **OAuth2 login.** Authenticate with your Pinggy account via browser - no copy-pasting tokens.
 - **Tokens when you need them.** Save Pinggy tokens (with optional domain/port) and the server picks the right one automatically.
 - **Directory sharing.** Expose a local folder over WebDAV with a public Pinggy URL in one command.
 
@@ -22,7 +22,7 @@ An MCP (Model Context Protocol) server for [Pinggy](https://pinggy.io). Lets AI 
 ## Prerequisites
 
 - **Python 3.10 or newer**
-- **[uv](https://docs.astral.sh/uv/)** (recommended) — install with:
+- **[uv](https://docs.astral.sh/uv/)** (recommended) - install with:
   ```bash
   curl -LsSf https://astral.sh/uv/install.sh | sh
   ```
@@ -32,7 +32,7 @@ An MCP (Model Context Protocol) server for [Pinggy](https://pinggy.io). Lets AI 
 
 ## Quick Start
 
-You won't install anything explicitly — your MCP client will run `uvx`, which fetches and runs `pinggy-mcp` on demand.
+You won't install anything explicitly - your MCP client will run `uvx`, which fetches and runs `pinggy-mcp` on demand.
 
 ### Claude Desktop
 
@@ -170,14 +170,14 @@ Once installed, just chat with Claude. Some things to try:
 
 ## Authentication
 
-Pinggy uses the **OAuth 2.0 Device Authorization Grant** flow (RFC 8628). You authenticate once in your browser and the MCP server stores and automatically refreshes your session — no tokens to copy-paste, no secrets to configure.
+Pinggy uses the **OAuth 2.0 Device Authorization Grant** flow (RFC 8628). You authenticate once in your browser and the MCP server stores and automatically refreshes your session - no tokens to copy-paste, no secrets to configure.
 
 ### How it works
 
 1. Ask Claude to log in: _"Log in to Pinggy"_
 2. Claude calls `authenticate`, which contacts the Pinggy backend and gets back a URL
 3. Open the URL in your browser and log in to your Pinggy account
-4. The MCP server polls in the background until you approve — then stores your session automatically
+4. The MCP server polls in the background until you approve - then stores your session automatically
 
 No environment variables or manual configuration required.
 
@@ -195,7 +195,7 @@ No environment variables or manual configuration required.
 
 ### Session persistence
 
-Your session is saved to the config file and restored automatically each time the MCP server starts. The access token is refreshed silently before it expires — you only need to log in once.
+Your session is saved to the config file and restored automatically each time the MCP server starts. The access token is refreshed silently before it expires - you only need to log in once.
 
 | OS | Config file |
 |----|-------------|
@@ -247,7 +247,7 @@ OAuth handles authentication automatically. **Saved tokens are only needed** if 
 ### Authentication
 | Tool | Purpose |
 |------|---------|
-| `authenticate` | Start OAuth2 device flow — returns a URL to open in your browser |
+| `authenticate` | Start OAuth2 device flow - returns a URL to open in your browser |
 | `check_authentication` | Show login status, email, and token expiry |
 | `get_profile` | Fetch your Pinggy account profile |
 | `logout` | Clear stored OAuth session |
@@ -275,7 +275,7 @@ OAuth handles authentication automatically. **Saved tokens are only needed** if 
 | `list_tokens` | List saved tokens (secrets masked) |
 | `update_token` | Modify a saved token |
 
-You don't normally call these directly — Claude picks them based on what you ask.
+You don't normally call these directly - Claude picks them based on what you ask.
 
 ---
 
@@ -289,17 +289,17 @@ You don't normally call these directly — Claude picks them based on what you a
 
 ## Troubleshooting
 
-**`uvx: command not found`** — install [uv](https://docs.astral.sh/uv/) first (see Prerequisites).
+**`uvx: command not found`** - install [uv](https://docs.astral.sh/uv/) first (see Prerequisites).
 
-**Tool calls return "Token 'X' not found"** — the name doesn't exist in your config. Run `list_tokens` to see what's saved.
+**Tool calls return "Token 'X' not found"** - the name doesn't exist in your config. Run `list_tokens` to see what's saved.
 
-**Tunnel starts but `forward_to` URL is unreachable** — your local service isn't actually running on that port. Test locally first: `curl localhost:8080`.
+**Tunnel starts but `forward_to` URL is unreachable** - your local service isn't actually running on that port. Test locally first: `curl localhost:8080`.
 
-**Permission denied reading config** — the config file is `chmod 600`. Make sure you're running as the same user that created it.
+**Permission denied reading config** - the config file is `chmod 600`. Make sure you're running as the same user that created it.
 
-**Authentication fails for private repo install** — for SSH, run `ssh -T git@github.com` to verify your key works. For HTTPS, run `gh auth login`.
+**Authentication fails for private repo install** - for SSH, run `ssh -T git@github.com` to verify your key works. For HTTPS, run `gh auth login`.
 
-**Need to update to the latest version** — clear the uvx cache: `uv cache clean pinggy-mcp`.
+**Need to update to the latest version** - clear the uvx cache: `uv cache clean pinggy-mcp`.
 
 ---
 
@@ -314,7 +314,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 
-# Run it (it speaks MCP over stdio — usually launched by your AI client)
+# Run it (it speaks MCP over stdio - usually launched by your AI client)
 pinggy-mcp
 ```
 
