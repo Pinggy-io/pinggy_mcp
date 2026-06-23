@@ -1,7 +1,6 @@
 """OAuth 2.0 Device Authorization Grant flow for Pinggy authentication."""
 
 import asyncio
-import base64
 import os
 import time
 from typing import Optional
@@ -10,9 +9,9 @@ import httpx
 
 from .config import clear_oauth_session, get_oauth_session, save_oauth_session
 
-# Pinggy OAuth constants - CLIENT_ID and URLs are public identifiers.
-# CLIENT_SECRET is not hardcoded; it is returned by the backend in the
-# device_authorization response and captured per-session.
+# Pinggy OAuth constants. CLIENT_ID and URLs are public identifiers.
+# mcp_client is a public OAuth client (no client secret); it authenticates by
+# client_id only on the device authorization and token endpoints.
 PINGGY_BACKEND_URL = os.getenv(
     "PINGGY_BACKEND_URL", "https://dashboard.pinggy.io/backend"
 )
@@ -33,31 +32,16 @@ class OAuthManager:
         self.refresh_token: Optional[str] = None
         self.expires_at: Optional[int] = None  # epoch milliseconds
         self.user_email: Optional[str] = None
-        self.client_secret: Optional[str] = None  # captured from device_authorization response
         self.device_code: Optional[str] = None
         self.polling_task: Optional[asyncio.Task] = None
         self.last_error: Optional[str] = None
-
-    def _get_auth_headers(self) -> dict[str, str]:
-        """
-        Build Basic auth headers using CLIENT_ID and the per-session
-        client_secret captured from the device_authorization response.
-        """
-        headers = {"Content-Type": "application/x-www-form-urlencoded"}
-        if self.client_secret:
-            credentials = base64.b64encode(
-                f"{CLIENT_ID}:{self.client_secret}".encode()
-            ).decode()
-            headers["Authorization"] = f"Basic {credentials}"
-        return headers
 
     async def start_device_auth(self) -> dict:
         """
         Initiate device code flow.
 
-        Sends only client_id (no secret) to /oauth2/device_authorization.
-        The server returns a client_secret in the response, which is
-        captured and stored for use in subsequent token polling and refresh.
+        Sends only client_id (no secret) to /oauth2/device_authorization, as a
+        public client. The standard RFC 8628 response carries no client secret.
 
         Returns: {verification_uri_complete, user_code, expires_in} or {error}
         """
@@ -79,8 +63,6 @@ class OAuthManager:
 
             data = response.json()
 
-            # Capture per-session client_secret issued by the server
-            self.client_secret = data.get("client_secret")
             self.device_code = data.get("device_code")
             expires_in = data.get("expires_in", POLLING_TIMEOUT)
 
@@ -110,7 +92,7 @@ class OAuthManager:
     async def _poll_for_tokens(self, timeout_seconds: int) -> None:
         """
         Poll token endpoint every 3 seconds until tokens received or timeout.
-        Uses the client_secret captured from device_authorization.
+        Authenticates as a public client (client_id only, no secret).
         Stores tokens to disk on success.
         """
         max_time = time.time() + timeout_seconds
@@ -121,7 +103,7 @@ class OAuthManager:
                 async with httpx.AsyncClient() as client:
                     response = await client.post(
                         f"{PINGGY_BACKEND_URL}/oauth2/token",
-                        headers=self._get_auth_headers(),
+                        headers={"Content-Type": "application/x-www-form-urlencoded"},
                         data={
                             "client_id": CLIENT_ID,
                             "scope": SCOPE,
@@ -190,7 +172,6 @@ class OAuthManager:
             refresh_token=self.refresh_token,
             expires_at=self.expires_at,
             user_email=user_email,
-            client_secret=self.client_secret,
         )
 
     async def get_profile(self) -> dict:
@@ -242,8 +223,9 @@ class OAuthManager:
             async with httpx.AsyncClient() as client:
                 response = await client.post(
                     f"{PINGGY_BACKEND_URL}/oauth2/token",
-                    headers=self._get_auth_headers(),
+                    headers={"Content-Type": "application/x-www-form-urlencoded"},
                     data={
+                        "client_id": CLIENT_ID,
                         "grant_type": "refresh_token",
                         "refresh_token": self.refresh_token,
                     },
@@ -271,7 +253,6 @@ class OAuthManager:
                 refresh_token=self.refresh_token,
                 expires_at=self.expires_at,
                 user_email=self.user_email or "",
-                client_secret=self.client_secret,
             )
 
             return True
@@ -309,7 +290,6 @@ class OAuthManager:
         self.refresh_token = None
         self.expires_at = None
         self.user_email = None
-        self.client_secret = None
         self.device_code = None
         self.polling_task = None
         self.last_error = None
@@ -317,11 +297,10 @@ class OAuthManager:
         clear_oauth_session()
 
     def load_from_disk(self) -> None:
-        """Load OAuth session (including captured client_secret) from config file."""
+        """Load OAuth session from config file."""
         session = get_oauth_session()
         if session:
             self.access_token = session.get("access_token")
             self.refresh_token = session.get("refresh_token")
             self.expires_at = session.get("expires_at")
             self.user_email = session.get("user_email")
-            self.client_secret = session.get("client_secret")

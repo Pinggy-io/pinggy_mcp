@@ -162,7 +162,6 @@ def save_oauth_session(
     refresh_token: str,
     expires_at: int,
     user_email: str,
-    client_secret: Optional[str] = None,
 ) -> None:
     """Save OAuth session. File permissions chmod 600 on Unix."""
     config = load_config()
@@ -171,7 +170,6 @@ def save_oauth_session(
         "refresh_token": refresh_token,
         "expires_at": expires_at,
         "user_email": user_email,
-        "client_secret": client_secret,
     }
     save_config(config)
 
